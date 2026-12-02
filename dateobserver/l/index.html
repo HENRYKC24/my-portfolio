@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>A list for you · DateObserver</title>
+    <meta name="description" content="Someone shared a to-do list with you from DateObserver. Add it to your phone in one tap." />
+    <meta property="og:title" content="A list for you" />
+    <meta property="og:description" content="Shared from DateObserver. Tap to see it and add it to your phone." />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="https://henrykc24.github.io/my-portfolio/assets/dateobserver/logo.png" />
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#0b1120" />
+    <link rel="icon" href="../../assets/dateobserver/favicon.png" />
+    <script>
+      try {
+        if (localStorage.getItem('theme') === 'light') {
+          document.documentElement.setAttribute('data-theme', 'light');
+        }
+      } catch (e) {}
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="../../css/site.css" />
+    <style>
+      .shared { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.1rem; padding: 2rem 1.25rem; text-align: center; }
+      .shared .logo { width: 72px; height: 72px; border-radius: 50%; }
+      .shared .from { margin: 0; opacity: 0.75; font-weight: 600; }
+      .card { width: 100%; max-width: 30rem; border-radius: 18px; padding: 1.3rem 1.25rem; background: rgba(127, 127, 127, 0.1); border: 1px solid rgba(127, 127, 127, 0.25); text-align: left; }
+      .card h1 { margin: 0 0 0.8rem; font-size: 1.5rem; line-height: 1.25; }
+      .card ul { list-style: none; margin: 0; padding: 0; }
+      .card li { display: flex; gap: 0.6rem; padding: 0.55rem 0; border-top: 1px solid rgba(127, 127, 127, 0.18); }
+      .card li:first-child { border-top: 0; }
+      .card .box { width: 1.1rem; height: 1.1rem; border: 2px solid currentColor; border-radius: 4px; flex: none; margin-top: 0.15rem; opacity: 0.6; }
+      .card .due { display: block; font-size: 0.85rem; opacity: 0.7; margin-top: 0.15rem; }
+      .actions { display: flex; flex-direction: column; gap: 0.7rem; width: 100%; max-width: 30rem; }
+      .actions .button { width: 100%; box-sizing: border-box; min-height: 52px; display: flex; align-items: center; justify-content: center; text-align: center; border-radius: 14px; }
+      .actions .button:not(.button-primary) { border: 1px solid rgba(127, 127, 127, 0.4); }
+      .hint { margin: 0; max-width: 30rem; font-size: 0.92rem; opacity: 0.75; }
+    </style>
+  </head>
+  <body>
+    <main class="shared">
+      <img class="logo" src="../../assets/dateobserver/logo.png" alt="DateObserver" />
+      <p class="from">A list shared with you</p>
+      <section class="card" id="card" hidden>
+        <h1 id="title"></h1>
+        <ul id="tasks"></ul>
+      </section>
+      <div class="actions" id="actions" hidden>
+        <a class="button button-primary" id="add" href="#">Add to DateObserver</a>
+        <a class="button" id="get" href="../get/?from=share">Get DateObserver (free)</a>
+        <a class="button" id="copy" href="#">Copy the list</a>
+      </div>
+      <p class="hint" id="hint" hidden></p>
+      <p id="bad" hidden>This link is incomplete. Ask the person who sent it to share the list again.</p>
+      <p><a href="../">What DateObserver does</a></p>
+    </main>
+    <script>
+      // A to-do list shared from DateObserver (the app's utilities/todoShare.js):
+      // all of it is in the link, after the #, so it never reaches this website.
+      var APP_STORE_LIVE = false; // as on ../get/
+      var PLAY = 'https://play.google.com/store/apps/details?id=com.dateobserver';
+      var APP_STORE = 'https://apps.apple.com/app/id6837894632';
+      var data = location.hash.slice(1);
+      var B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+      function unpack(s) {
+        var bytes = [], buf = 0, bits = 0;
+        for (var i = 0; i < s.length; i++) {
+          var v = B64.indexOf(s[i]);
+          if (v < 0) throw new Error('bad');
+          buf = ((buf << 6) | v) & 0xffffff;
+          bits += 6;
+          if (bits >= 8) { bits -= 8; bytes.push((buf >> bits) & 255); }
+        }
+        return JSON.parse(new TextDecoder().decode(new Uint8Array(bytes)));
+      }
+      var l = null;
+      try { l = data ? unpack(data) : null; } catch (e) { l = null; }
+      var ok = l && l.v === 1 && l.k === 'list' && Array.isArray(l.i) && l.i.length;
+      if (!ok) {
+        document.getElementById('bad').hidden = false;
+      } else {
+        var name = typeof l.n === 'string' && l.n ? l.n : 'Shared list';
+        document.getElementById('title').textContent = name;
+        document.title = name + ' · DateObserver';
+        var ul = document.getElementById('tasks');
+        var text = [name];
+        l.i.forEach(function (x) {
+          if (!x || !x.t) return;
+          var li = document.createElement('li');
+          var box = document.createElement('span');
+          box.className = 'box';
+          var body = document.createElement('span');
+          body.textContent = x.t + (x.s ? ' ⭐' : '');
+          var line = '☐ ' + x.t + (x.s ? ' ⭐' : '');
+          if (x.d) {
+            var due = document.createElement('span');
+            due.className = 'due';
+            var when = new Date(x.d + 'T12:00:00').toLocaleDateString(undefined, {weekday: 'short', day: 'numeric', month: 'short'});
+            due.textContent = when + (x.r ? ' · repeats' : '');
+            body.appendChild(due);
+            line += ' (' + when + ')';
+          }
+          li.appendChild(box);
+          li.appendChild(body);
+          ul.appendChild(li);
+          text.push(line);
+        });
+        document.getElementById('card').hidden = false;
+        document.getElementById('actions').hidden = false;
+
+        var ua = navigator.userAgent || '';
+        var android = /Android/i.test(ua);
+        var iPhone = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        var play = PLAY + '&referrer=' + encodeURIComponent('utm_source=share&l=' + data);
+        var add = document.getElementById('add');
+        var hint = document.getElementById('hint');
+        if (android) {
+          add.href = 'intent://add?l=' + data + '#Intent;scheme=dateobserver;package=com.dateobserver;S.browser_fallback_url=' + encodeURIComponent(play) + ';end';
+          document.getElementById('get').href = play;
+          hint.textContent = 'No DateObserver yet? Get it from Google Play: this list will be waiting when you open it.';
+        } else if (iPhone) {
+          add.href = 'dateobserver://add?l=' + data;
+          document.getElementById('get').href = APP_STORE_LIVE ? APP_STORE : '../get/?from=share';
+          hint.textContent = 'New to DateObserver? Get it, then come back to this page and tap Add to DateObserver.';
+        } else {
+          add.hidden = true;
+          hint.textContent = 'Open this link on your phone to add it to DateObserver.';
+        }
+        hint.hidden = false;
+        document.getElementById('copy').addEventListener('click', function (e) {
+          e.preventDefault();
+          var done = function () { e.target.textContent = 'Copied'; };
+          if (navigator.clipboard) {
+            navigator.clipboard.writeText(text.join('\n')).then(done, function () {});
+          }
+        });
+      }
+    </script>
+  </body>
+</html>
