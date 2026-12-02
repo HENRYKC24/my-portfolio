@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>What day is today? · DateObserver</title>
+    <meta name="description" content="What today is known for: world days, international days and holidays. From DateObserver." />
+    <script>
+      var M = ["january","february","march","april","may","june","july","august","september","october","november","december"];
+      var d = new Date();
+      location.replace('../' + M[d.getMonth()] + '-' + d.getDate() + '/');
+    </script>
+  </head>
+  <body><p><a href="../">Every day of the year</a></p></body>
+</html>
