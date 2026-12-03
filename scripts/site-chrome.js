@@ -1,22 +1,44 @@
-// One header and one footer for every page of the site, so any page can be
-// reached from any other.
+// One header and one footer for every page of both sites, so any page can
+// be reached from any other:
+//
+//   henrykc.com       this repo (my-portfolio): the home page, case study
+//   dateobserver.app  ../dateobserver-web: the app's pages
 //
 //   node scripts/site-chrome.js
 //
-// Two headers: the portfolio's (home page, case study) and DateObserver's
-// (the app's pages); each has a button to the other. One footer everywhere,
-// listing every page. Run it after editing a page's header or footer here;
-// the DateObserver repo's day-pages.js and build-privacy-page.py run it
-// after they write their pages. The bank-transfer page (dateobserver/support/)
-// gets the header and footer, but nothing links to it.
+// Two headers: the portfolio's and DateObserver's; each has a button to the
+// other site. One footer everywhere, listing every page of both. Links
+// inside a site are relative; links to the other site are full addresses.
+// Also writes each site's sitemap.xml (for Google Search Console).
+//
+// Run it after editing a header or footer here; the DateObserver repo's
+// day-pages.js and build-privacy-page.py run it after they write pages.
+// The bank-transfer page (support/) gets the header and footer, but nothing
+// links to it. my-portfolio/dateobserver/ only forwards old addresses to
+// dateobserver.app (see scripts/forward-old-pages.js): left alone here.
 /* eslint-env node */
 const fs = require('fs');
 const path = require('path');
 
-const ROOT = path.join(__dirname, '..');
-const SKIP = [
-  'node_modules',
-  path.join('dateobserver', 'days', 'today'), // sends the visitor on at once
+const PORTFOLIO_URL = 'https://henrykc.com/';
+const APP_URL = 'https://dateobserver.app/';
+const SITES = [
+  {
+    name: 'portfolio',
+    root: path.join(__dirname, '..'),
+    url: PORTFOLIO_URL,
+    skip: ['node_modules', 'dateobserver'],
+    hidden: [],
+  },
+  {
+    name: 'app',
+    root: path.join(__dirname, '..', '..', 'dateobserver-web'),
+    url: APP_URL,
+    skip: ['node_modules', path.join('days', 'today')], // today/ sends the visitor on at once
+    // Reached only from the app or a shared link, or never linked: kept out
+    // of the sitemap.
+    hidden: ['r/', 'l/', 'get/', 'support/'],
+  },
 ];
 
 const TOGGLE = `<button class="theme-toggle" type="button" aria-label="Switch light or dark theme">
@@ -27,29 +49,31 @@ const MENU = `<button class="menu-button" type="button" aria-label="Menu" aria-e
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path class="b1" d="M3 6h18" /><path class="b2" d="M3 12h18" /><path class="b3" d="M3 18h18" /></svg>
         </button>`;
 
-// Where the page is: `r` leads to the site's root, `app` to dateobserver/,
-// `home`/`appHome` are '' on that home page itself (its own #sections).
-const placeOf = file => {
-  const rel = path.relative(ROOT, file).split(path.sep).join('/');
+// Where the page is. `r` leads to its own site's root (its images, styles
+// and script); `app`/`me` lead to the two sites; `appHome`/`home` are ''
+// on that site's home page itself (its own #sections).
+const placeOf = (site, file) => {
+  const rel = path.relative(site.root, file).split(path.sep).join('/');
   const depth = rel.split('/').length - 1;
   const r = '../'.repeat(depth) || './';
-  const inApp = rel.startsWith('dateobserver/');
-  const app = inApp ? '../'.repeat(depth - 1) || './' : `${r}dateobserver/`;
+  const inApp = site.name === 'app';
   const folder = rel.split('/').slice(-2, -1)[0] || 'home';
   let current = null;
-  if (rel.startsWith('dateobserver/days/')) current = 'days';
-  else if (rel.startsWith('dateobserver/calendars/')) current = 'calendars';
-  else if (rel.startsWith('dateobserver/privacy/')) current = 'privacy';
-  else if (rel.startsWith('work/')) current = 'work';
+  if (inApp && rel.startsWith('days/')) current = 'days';
+  else if (inApp && rel.startsWith('calendars/')) current = 'calendars';
+  else if (inApp && rel.startsWith('privacy/')) current = 'privacy';
+  else if (!inApp && rel.startsWith('work/')) current = 'work';
+  const isHome = rel === 'index.html';
   return {
     rel,
     r,
-    app,
     inApp,
     current,
-    from: folder === 'dateobserver' ? 'home' : folder,
-    home: rel === 'index.html' ? '' : r,
-    appHome: rel === 'dateobserver/index.html' ? '' : app,
+    from: folder,
+    app: inApp ? r : APP_URL,
+    appHome: inApp ? (isHome ? '' : r) : APP_URL,
+    me: inApp ? PORTFOLIO_URL : r,
+    home: inApp ? PORTFOLIO_URL : isHome ? '' : r,
   };
 };
 
@@ -74,7 +98,7 @@ const appHeader = p => `<header class="topbar many">
           <a class="cta" href="${p.app}get/?from=${p.from}">Get the app</a>
           ${TOGGLE}
         </nav>
-        <a class="app-cta kc" href="${p.r}" aria-label="KC, the developer">
+        <a class="app-cta kc" href="${p.me}" aria-label="KC, the developer">
           <img src="${p.r}assets/images/henry-kc.webp" alt="" width="22" height="22" />
           KC
         </a>
@@ -84,7 +108,7 @@ const appHeader = p => `<header class="topbar many">
 
 const portfolioHeader = p => `<header class="topbar">
       <div class="wrap wide">
-        <a class="brand" href="${p.r}">
+        <a class="brand" href="${p.me}">
           <img src="${p.r}assets/images/henry-kc.webp" alt="" width="30" height="30" />
           KC
         </a>
@@ -125,7 +149,7 @@ const footer = p => `<footer class="site-footer">
             <a href="${p.home}#about">About</a>
             <a href="${p.home}#experience">Experience</a>
             <a href="${p.home}#work">Work</a>
-            <a href="${p.r}work/dateobserver/">Case study: DateObserver</a>
+            <a href="${p.me}work/dateobserver/">Case study: DateObserver</a>
             <a href="${p.home}#writing">Teaching</a>
             <a href="${p.home}#contact">Contact</a>
           </nav>
@@ -134,60 +158,65 @@ const footer = p => `<footer class="site-footer">
       </div>
     </footer>`;
 
-const pages = dir =>
-  fs.readdirSync(dir, {withFileTypes: true}).flatMap(e => {
-    const full = path.join(dir, e.name);
-    if (SKIP.some(s => path.relative(ROOT, full) === s)) return [];
-    if (e.isDirectory()) return e.name.startsWith('.') ? [] : pages(full);
-    return e.name === 'index.html' ? [full] : [];
-  });
+const pagesOf = site => {
+  const walk = dir =>
+    fs.readdirSync(dir, {withFileTypes: true}).flatMap(e => {
+      const full = path.join(dir, e.name);
+      if (site.skip.some(s => path.relative(site.root, full) === s)) return [];
+      if (e.isDirectory()) return e.name.startsWith('.') ? [] : walk(full);
+      return e.name === 'index.html' ? [full] : [];
+    });
+  return walk(site.root);
+};
 
-let changed = 0;
-const files = pages(ROOT);
-for (const file of files) {
-  const p = placeOf(file);
-  let s = fs.readFileSync(file, 'utf8');
-  const before = s;
-  const header = p.inApp ? appHeader(p) : portfolioHeader(p);
-  if (/<header class="topbar[^"]*">/.test(s)) {
-    s = s.replace(/<header class="topbar[^"]*">[\s\S]*?<\/header>/, () => header);
-  } else {
-    s = s.replace(/<body>\n/, () => `<body>\n    ${header}\n\n`);
+for (const site of SITES) {
+  if (!fs.existsSync(site.root)) {
+    console.log(`site-chrome: ${site.root} not found, skipped`);
+    continue;
   }
-  if (s.includes('<footer class="site-footer">')) {
-    s = s.replace(/<footer class="site-footer">[\s\S]*?<\/footer>/, () => footer(p));
-  } else {
-    s = s.replace(/\n {2}<\/body>/, () => `\n\n    ${footer(p)}\n  </body>`);
+  let changed = 0;
+  const files = pagesOf(site);
+  for (const file of files) {
+    const p = placeOf(site, file);
+    let s = fs.readFileSync(file, 'utf8');
+    const before = s;
+    const header = p.inApp ? appHeader(p) : portfolioHeader(p);
+    if (/<header class="topbar[^"]*">/.test(s)) {
+      s = s.replace(/<header class="topbar[^"]*">[\s\S]*?<\/header>/, () => header);
+    } else {
+      s = s.replace(/<body>\n/, () => `<body>\n    ${header}\n\n`);
+    }
+    if (s.includes('<footer class="site-footer">')) {
+      s = s.replace(/<footer class="site-footer">[\s\S]*?<\/footer>/, () => footer(p));
+    } else {
+      s = s.replace(/\n {2}<\/body>/, () => `\n\n    ${footer(p)}\n  </body>`);
+    }
+    // The menu button and the theme switch need the site's script.
+    if (!s.includes('js/site.js')) {
+      s = s.replace(
+        /\n {2}<\/head>/,
+        () => `\n    <script defer src="${p.r}js/site.js"></script>\n  </head>`,
+      );
+    }
+    if (s !== before) {
+      fs.writeFileSync(file, s);
+      changed++;
+    }
   }
-  // The menu button and the theme switch need the site's script.
-  if (!s.includes('js/site.js')) {
-    s = s.replace(
-      /\n {2}<\/head>/,
-      () => `\n    <script defer src="${p.r}js/site.js"></script>\n  </head>`,
-    );
-  }
-  if (s !== before) {
-    fs.writeFileSync(file, s);
-    changed++;
-  }
-}
-console.log(`site-chrome: ${changed} of ${files.length} pages updated`);
 
-// One sitemap for the whole site (for Google Search Console). Not listed:
-// pages only reached from the app or a shared link (r/, l/, get/), the bank
-// page (support/), and days/today/ (it sends the visitor on at once).
-const SITE = 'https://henrykc24.github.io/my-portfolio/';
-const HIDDEN = ['dateobserver/r/', 'dateobserver/l/', 'dateobserver/get/', 'dateobserver/support/'];
-const urls = files
-  .map(f => path.relative(ROOT, f).split(path.sep).join('/').replace(/index\.html$/, ''))
-  .filter(u => !HIDDEN.some(h => u.startsWith(h)))
-  .sort((a, b) => a.split('/').length - b.split('/').length || a.localeCompare(b, 'en', {numeric: true}));
-fs.writeFileSync(
-  path.join(ROOT, 'sitemap.xml'),
-  `<?xml version="1.0" encoding="UTF-8"?>
+  const urls = files
+    .map(f => path.relative(site.root, f).split(path.sep).join('/').replace(/index\.html$/, ''))
+    .filter(u => !site.hidden.some(h => u.startsWith(h)))
+    .sort((a, b) => a.split('/').length - b.split('/').length || a.localeCompare(b, 'en', {numeric: true}));
+  fs.writeFileSync(
+    path.join(site.root, 'sitemap.xml'),
+    `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${urls.map(u => `  <url><loc>${SITE}${u}</loc></url>`).join('\n')}
+${urls.map(u => `  <url><loc>${site.url}${u}</loc></url>`).join('\n')}
 </urlset>
 `,
-);
-console.log(`site-chrome: sitemap.xml lists ${urls.length} pages`);
+  );
+  console.log(
+    `site-chrome: ${site.url} ${changed} of ${files.length} pages updated, sitemap lists ${urls.length}`,
+  );
+}
