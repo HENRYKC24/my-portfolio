@@ -24,16 +24,37 @@ document.querySelectorAll('.theme-toggle').forEach((button) => {
 const menuButton = document.querySelector('.menu-button');
 const nav = document.querySelector('.nav');
 if (menuButton && nav) {
-  menuButton.addEventListener('click', () => {
-    const open = nav.classList.toggle('open');
+  // Open: the three lines cross into an X (in the CSS, from aria-expanded).
+  // It closes again on a link, on Escape, or once the page is scrolled.
+  let openedAt = 0;
+  const setOpen = (open) => {
+    nav.classList.toggle('open', open);
     menuButton.setAttribute('aria-expanded', String(open));
+    menuButton.setAttribute('aria-label', open ? 'Close menu' : 'Menu');
+    openedAt = window.scrollY;
+  };
+  menuButton.addEventListener('click', () => {
+    setOpen(!nav.classList.contains('open'));
   });
   nav.querySelectorAll('a').forEach((link) => {
-    link.addEventListener('click', () => {
-      nav.classList.remove('open');
-      menuButton.setAttribute('aria-expanded', 'false');
-    });
+    link.addEventListener('click', () => setOpen(false));
   });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && nav.classList.contains('open')) {
+      setOpen(false);
+      menuButton.focus();
+    }
+  });
+  window.addEventListener(
+    'scroll',
+    () => {
+      // A small nudge isn't a scroll: the page has to move a little.
+      if (nav.classList.contains('open') && Math.abs(window.scrollY - openedAt) > 12) {
+        setOpen(false);
+      }
+    },
+    { passive: true },
+  );
 }
 
 const links = [...document.querySelectorAll('.toc a')];

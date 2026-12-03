@@ -24,7 +24,7 @@ const TOGGLE = `<button class="theme-toggle" type="button" aria-label="Switch li
             <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
           </button>`;
 const MENU = `<button class="menu-button" type="button" aria-label="Menu" aria-expanded="false">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18" /></svg>
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path class="b1" d="M3 6h18" /><path class="b2" d="M3 12h18" /><path class="b3" d="M3 18h18" /></svg>
         </button>`;
 
 // Where the page is: `r` leads to the site's root, `app` to dateobserver/,

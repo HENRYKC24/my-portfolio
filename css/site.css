@@ -763,6 +763,31 @@ textarea:focus {
   cursor: pointer;
 }
 
+.menu-button svg {
+  display: block;
+}
+
+.menu-button path {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition:
+    transform 0.3s cubic-bezier(0.5, -0.4, 0.3, 1.4),
+    opacity 0.2s ease;
+}
+
+.menu-button[aria-expanded='true'] .b1 {
+  transform: translateY(6px) rotate(45deg);
+}
+
+.menu-button[aria-expanded='true'] .b2 {
+  opacity: 0;
+  transform: scaleX(0.2);
+}
+
+.menu-button[aria-expanded='true'] .b3 {
+  transform: translateY(-6px) rotate(-45deg);
+}
+
 .wrap {
   max-width: 1080px;
   margin: 0 auto;
@@ -1246,7 +1271,33 @@ code {
   }
 
   .nav {
-    display: none;
+    display: flex;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-10px);
+    clip-path: inset(0 0 100% 0);
+    pointer-events: none;
+    transition:
+      opacity 0.22s ease,
+      transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1),
+      clip-path 0.28s cubic-bezier(0.2, 0.8, 0.2, 1),
+      visibility 0s linear 0.28s;
+  }
+
+  .nav.open {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    clip-path: inset(0 0 -1px 0);
+    pointer-events: auto;
+    transition:
+      opacity 0.22s ease,
+      transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1),
+      clip-path 0.28s cubic-bezier(0.2, 0.8, 0.2, 1),
+      visibility 0s;
+  }
+
+  .nav {
     position: absolute;
     top: 62px;
     left: 0;
@@ -1256,10 +1307,6 @@ code {
     background: var(--bg);
     border-bottom: 1px solid var(--line);
     padding: 12px 16px;
-  }
-
-  .nav.open {
-    display: flex;
   }
 
   .topbar .wrap.wide {
@@ -1299,7 +1346,33 @@ code {
   }
 
   .topbar.many .nav {
-    display: none;
+    display: flex;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-10px);
+    clip-path: inset(0 0 100% 0);
+    pointer-events: none;
+    transition:
+      opacity 0.22s ease,
+      transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1),
+      clip-path 0.28s cubic-bezier(0.2, 0.8, 0.2, 1),
+      visibility 0s linear 0.28s;
+  }
+
+  .topbar.many .nav.open {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    clip-path: inset(0 0 -1px 0);
+    pointer-events: auto;
+    transition:
+      opacity 0.22s ease,
+      transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1),
+      clip-path 0.28s cubic-bezier(0.2, 0.8, 0.2, 1),
+      visibility 0s;
+  }
+
+  .topbar.many .nav {
     position: absolute;
     top: 62px;
     left: 0;
@@ -1311,9 +1384,6 @@ code {
     padding: 12px 16px;
   }
 
-  .topbar.many .nav.open {
-    display: flex;
-  }
 
   .topbar.many .app-cta {
     margin-left: auto;
