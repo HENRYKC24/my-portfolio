@@ -77,6 +77,8 @@
       .how { max-width: 46rem; }
       .how li { margin-bottom: 0.5rem; }
     </style>
+    <link rel="stylesheet" href="../days/calendar.css" />
+    <script defer src="../days/calendar.js"></script>
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
@@ -157,7 +159,46 @@
         </div>
       </section>
 
-      <section class="page-section alt">
+      <section class="page-section alt" id="see">
+        <div class="wrap">
+          <div class="section-head">
+            <span class="eyebrow">See it first</span>
+            <h2>Every date's market day, and Nigeria's holidays</h2>
+            <p class="lead">This is what the two calendars add: the market day under every date, and the public holidays in red. Tap a date to see what else it's known for.</p>
+          </div>
+          <!-- calendar -->
+      <section class="cal" id="cal" aria-label="Calendar" data-days="../days/" hidden>
+        <div class="cal-top">
+          <label class="cal-month"><span class="visually-hidden">Month</span>
+            <select id="cal-month"><option value="0">January</option><option value="1">February</option><option value="2">March</option><option value="3">April</option><option value="4">May</option><option value="5">June</option><option value="6">July</option><option value="7">August</option><option value="8">September</option><option value="9">October</option><option value="10">November</option><option value="11">December</option></select>
+          </label>
+          <div class="cal-year" role="group" aria-label="Year">
+            <button class="step" type="button" id="year-prev" aria-label="Previous year"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+            <span id="cal-year" aria-live="polite"></span>
+            <button class="step" type="button" id="year-next" aria-label="Next year"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+          </div>
+        </div>
+        <a class="cal-today" id="cal-today" href="../days/today/"><b>TODAY</b></a>
+        <div class="cal-head">
+          <button class="step" type="button" id="cal-prev" aria-label="Previous month"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+          <h2 id="cal-title" aria-live="polite"></h2>
+          <button class="this-month" type="button" id="cal-this-month" hidden>This month</button>
+          <button class="step" type="button" id="cal-next" aria-label="Next month"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+        </div>
+        <div class="cal-grid" id="cal-grid"></div>
+        <div class="cal-legend">
+          <span><i style="background:#3D7BE6"></i>Eke</span>
+          <span><i style="background:#C2616B"></i>Orie</span>
+          <span><i style="background:#B98A0E"></i>Afọ</span>
+          <span><i style="background:#5F9A33"></i>Nkwọ</span>
+          <span><i style="background:#d64545"></i>Public holiday in Nigeria</span>
+        </div>
+      </section>
+          <!-- /calendar -->
+        </div>
+      </section>
+
+      <section class="page-section">
         <div class="wrap">
           <div class="section-head">
             <span class="eyebrow">How</span>
@@ -173,7 +214,7 @@
         </div>
       </section>
 
-      <section class="page-section">
+      <section class="page-section alt">
         <div class="wrap">
           <div class="section-head">
             <span class="eyebrow">Want more?</span>
