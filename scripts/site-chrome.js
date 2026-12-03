@@ -172,3 +172,22 @@ for (const file of files) {
   }
 }
 console.log(`site-chrome: ${changed} of ${files.length} pages updated`);
+
+// One sitemap for the whole site (for Google Search Console). Not listed:
+// pages only reached from the app or a shared link (r/, l/, get/), the bank
+// page (support/), and days/today/ (it sends the visitor on at once).
+const SITE = 'https://henrykc24.github.io/my-portfolio/';
+const HIDDEN = ['dateobserver/r/', 'dateobserver/l/', 'dateobserver/get/', 'dateobserver/support/'];
+const urls = files
+  .map(f => path.relative(ROOT, f).split(path.sep).join('/').replace(/index\.html$/, ''))
+  .filter(u => !HIDDEN.some(h => u.startsWith(h)))
+  .sort((a, b) => a.split('/').length - b.split('/').length || a.localeCompare(b, 'en', {numeric: true}));
+fs.writeFileSync(
+  path.join(ROOT, 'sitemap.xml'),
+  `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${urls.map(u => `  <url><loc>${SITE}${u}</loc></url>`).join('\n')}
+</urlset>
+`,
+);
+console.log(`site-chrome: sitemap.xml lists ${urls.length} pages`);
