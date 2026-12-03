@@ -911,6 +911,33 @@ textarea:focus {
   flex-wrap: wrap;
 }
 
+/* Every page's footer: the site's pages in two groups. */
+.site-footer .footer-groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 24px 48px;
+  width: 100%;
+  margin-bottom: 20px;
+}
+
+.site-footer .footer-groups nav {
+  flex-direction: column;
+  gap: 0;
+}
+
+.site-footer .footer-groups h2 {
+  font-size: 0.78rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink);
+  margin: 0 0 6px;
+}
+
+.site-footer .footer-groups a {
+  color: var(--ink-2);
+  padding: 6px 0;
+}
+
 /* DateObserver: bank transfer details, with copy buttons. */
 .bank {
   background: var(--surface);
