@@ -34,7 +34,8 @@ const SITES = [
     name: 'app',
     root: path.join(__dirname, '..', '..', 'dateobserver-web'),
     url: APP_URL,
-    skip: ['node_modules', path.join('days', 'today')], // today/ sends the visitor on at once
+    // today/ and guide/ (the app's User guide) send the visitor on at once.
+    skip: ['node_modules', path.join('days', 'today'), path.join('guide', 'index.html')],
     // Reached only from the app or a shared link, or never linked: kept out
     // of the sitemap.
     hidden: ['r/', 'l/', 'get/', 'support/'],
