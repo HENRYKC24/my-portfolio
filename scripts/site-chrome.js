@@ -62,6 +62,8 @@ const placeOf = (site, file) => {
   let current = null;
   if (inApp && rel.startsWith('days/')) current = 'days';
   else if (inApp && rel.startsWith('calendars/')) current = 'calendars';
+  else if (inApp && rel.startsWith('holidays/')) current = 'holidays';
+  else if (inApp && rel.startsWith('market-day/')) current = 'market';
   else if (inApp && rel.startsWith('privacy/')) current = 'privacy';
   else if (!inApp && rel.startsWith('work/')) current = 'work';
   const isHome = rel === 'index.html';
@@ -91,6 +93,8 @@ const appHeader = p => `<header class="topbar many">
           ${[
             link(`${p.appHome}#features`, 'Features', 'features', p),
             link(`${p.app}days/`, 'Every day', 'days', p),
+            link(`${p.app}holidays/`, 'Holidays', 'holidays', p),
+            link(`${p.app}market-day/`, 'Market day', 'market', p),
             link(`${p.app}calendars/`, 'Calendars', 'calendars', p),
             link(`${p.appHome}#guide`, 'User guide', 'guide', p),
             link(`${p.appHome}#supporting`, 'Supporting', 'supporting', p),
@@ -139,6 +143,8 @@ const footer = p => `<footer class="site-footer">
             <a href="${p.app}">About the app</a>
             <a href="${p.app}days/today/">What day is today?</a>
             <a href="${p.app}days/">Every day of the year</a>
+            <a href="${p.app}holidays/">Public holidays in every country</a>
+            <a href="${p.app}market-day/">What market day were you born on?</a>
             <a href="${p.app}calendars/">Calendars to subscribe to</a>
             <a href="${p.appHome}#guide">User guide</a>
             <a href="${p.appHome}#supporting">Supporting</a>
